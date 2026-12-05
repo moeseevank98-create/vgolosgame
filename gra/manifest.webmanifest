@@ -1,0 +1,28 @@
+{
+ "name": "Вголос — розмовна гра",
+ "short_name": "Вголос",
+ "start_url": "/gra/",
+ "scope": "/gra/",
+ "display": "standalone",
+ "background_color": "#efe7d6",
+ "theme_color": "#2b2a1f",
+ "lang": "uk",
+ "icons": [
+  {
+   "src": "/gra/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/gra/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/gra/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

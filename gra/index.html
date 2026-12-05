@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Вголос — гра онлайн</title>
+<meta name="description" content="Розмовна гра «Вголос» онлайн: питання українською та англійською.">
+<meta name="theme-color" content="#2b2a1f">
+<link rel="manifest" href="/gra/manifest.webmanifest">
+<link rel="icon" href="/gra/icon-192.png"><link rel="apple-touch-icon" href="/gra/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Вголос">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#efe7d6;--ink:#2b2a1f;--card:#fdf3dc;--l1:#c9b98e;--l2:#6b6a35;--l3:#8f1d2c}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1c16;--ink:#f3ead6}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header,.tabs,.stage,.more{width:100%;max-width:560px;padding-inline:16px}
+header{padding-top:14px;padding-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:300;font-size:26px;letter-spacing:.02em;color:inherit;text-decoration:none}
+.langs{display:flex;border:1.5px solid currentColor;border-radius:999px;overflow:hidden}
+.langs button{border:0;background:none;color:inherit;font:500 13px inherit;min-height:36px;padding:0 11px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:6px;padding-top:8px;padding-bottom:12px}
+.tabs button{flex:1 1 0;min-height:44px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font:500 12.5px/1.1 inherit;cursor:pointer;padding:0 4px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,.card:focus-visible{outline:3px solid var(--l3);outline-offset:2px}
+.stage{flex:1;display:flex;flex-direction:column}
+.card{position:relative;background:var(--card);color:#2b2a1f;border-radius:22px;aspect-ratio:63/88;width:100%;max-height:64svh;margin:0 auto;box-shadow:0 18px 40px -18px rgba(40,30,10,.45);overflow:hidden;padding:clamp(22px,6vw,36px);display:flex;flex-direction:column;cursor:pointer;user-select:none;transition:transform .3s ease,opacity .3s ease}
+.card.out{transform:translateX(-30px) rotate(-3deg);opacity:0}
+.card svg{position:absolute;right:-28%;top:-20%;width:85%;pointer-events:none}
+.lv{position:relative;display:flex;align-items:center;gap:8px;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%}
+.body{position:relative;margin:auto 0}
+.q{font-weight:300;font-size:clamp(21px,6vw,30px);line-height:1.22;text-wrap:balance;margin:0}
+.q2{font-weight:400;font-size:clamp(15px,4vw,18px);line-height:1.35;margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(43,42,31,.18);opacity:.75;text-wrap:balance}
+.bi .q{font-size:clamp(19px,5.2vw,26px)}
+.foot{position:relative;font-size:13px;opacity:.6;display:flex;justify-content:space-between}
+.lock .q{font-size:clamp(20px,5.5vw,26px)}
+.lock p{margin:10px 0 0;font-size:15px}
+.lock a{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 18px;border-radius:14px;background:#2b2a1f;color:#fdf3dc;text-decoration:none;font-weight:500}
+.act{display:flex;gap:10px;padding:14px 0 18px}
+.act button{min-height:52px;border-radius:16px;border:0;font:500 16px inherit;cursor:pointer}
+#next{flex:2;background:var(--ink);color:var(--bg)}#skip{flex:1;background:none;color:inherit;border:1.5px solid currentColor}
+.more{padding-bottom:24px;font-size:14px;opacity:.8}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.inst{display:none;margin-top:6px}
+</style></head><body>
+<header><a class="logo" href="/">вголос</a>
+<div class="langs" role="group" aria-label="Мова"><button data-g="uk">УКР</button><button data-g="bi">УКР+EN</button><button data-g="en">EN</button></div></header>
+<nav class="tabs" id="tabs"><button data-l="0"></button><button data-l="1"></button><button data-l="2"></button><button data-l="mix"></button></nav>
+<main class="stage">
+<div class="card" id="card" role="button" tabindex="0"></div>
+<div class="act"><button id="skip"></button><button id="next"></button></div>
+</main>
+<section class="more"><details><summary id="howT"></summary><p id="howP"></p></details>
+<p class="inst" id="inst"></p></section>
+<script>
+{
+const Q=[[{"uk": "Чому люди охочіше діляться думками з незнайомцями в поїзді, ніж із близькими?", "en": "Why do people share their thoughts more readily with strangers on a train than with those close to them?"}, {"uk": "Хто знає людину краще: друг за 10 років чи незнайомець, з яким вона проговорила всю ніч у поїзді?", "en": "Who knows a person better: a friend of 10 years or a stranger they talked with all night on a train?"}, {"uk": "Чому одна різка фраза може жити в голові 20 років, а сотня теплих забувається за тиждень?", "en": "Why can one harsh phrase live in your head for 20 years, while a hundred warm ones are forgotten within a week?"}, {"uk": "За чим із сьогоднішнього життя ми ностальгуватимемо через 20 років, хоча зараз воно нас дратує?", "en": "What about today's life will we be nostalgic for in 20 years, even though it annoys us now?"}, {"uk": "Що говорить про людину її телефон: відкриті вкладки, непрочитані повідомлення, порядок на екрані?", "en": "What does a person's phone say about them: open tabs, unread messages, the order on the screen?"}], [{"uk": "Гарантована зарплата до кінця життя, але без права змінити роботу, чи повна свобода без жодних гарантій. Що обереш?", "en": "A guaranteed salary for life but no right to change jobs, or complete freedom with no guarantees. Which do you choose?"}, {"uk": "Робота мрії з колегами, яких терпіти не можеш, чи нудна робота з найкращою командою?", "en": "Your dream job with colleagues you can't stand, or a boring job with the best team?"}, {"uk": "Чому та сама дія від чоловіка — норма, а від жінки — виклик?", "en": "Why is the same action \"normal\" from a man but \"provocative\" from a woman?"}, {"uk": "Хто кращий: людина, яка хотіла допомогти й усе зіпсувала, чи та, яка хотіла нашкодити, а випадково допомогла?", "en": "Who is better: someone who wanted to help and ruined everything, or someone who wanted to harm and accidentally helped?"}, {"uk": "Ресторан із трьома стравами в меню чи з трьомастами: куди поведеш людину, яку хочеш вразити?", "en": "A restaurant with three dishes on the menu or with three hundred: where do you take someone you want to impress?"}], [{"uk": "Тобі дають конверт, у якому описано, як мине твій наступний рік. Змінити нічого не можна. Відкриєш?", "en": "You're handed an envelope describing how your next year will go. Nothing can be changed. Do you open it?"}, {"uk": "Твій кіт чи пес може говорити один день на рік. Що ти хочеш від нього почути, а чого боїшся?", "en": "Your cat or dog can talk one day a year. What do you want to hear from them, and what are you afraid to hear?"}, {"uk": "Якби Моцарт жив сьогодні, він писав би симфонії чи біти для реперів?", "en": "If Mozart lived today, would he write symphonies or beats for rappers?"}, {"uk": "Пігулка дає вічне задоволення, але забирає амбіції. Чи вона благо?", "en": "A pill gives eternal pleasure but takes away ambition. Is it a blessing?"}, {"uk": "Пігулка повністю замінює сон без жодної шкоди, але ти більше ніколи не бачитимеш снів. Візьмеш?", "en": "A pill completely replaces sleep with no harm at all, but you'll never dream again. Will you take it?"}]];
+const T={
+ uk:{lv:['Спостереження','Цінності','Дилеми'],mix:'Мікс',next:'Наступна карта',skip:'Пропустити',lvl:'рівень',free:'безкоштовних',
+  how:'Як грати',howP:'Тягніть карту й відповідайте вголос. Без балів і переможців, лише думки, аргументи й несподівані повороти розмови. Хто читає питання, відповідає першим, далі може висловитися будь-хто. Карту можна пропустити без пояснень. Режим «УКР+EN» показує питання двома мовами, щоб грати з іноземними друзями.',
+  lockQ:'Це були безкоштовні питання цього стосу.',lockP:'Повна онлайн-версія з усіма 90 питаннями й другою колодою скоро. Хочете знати першими або замовити коробку? Напишіть нам.',lockB:'Написати в Instagram',again:'Перемішати ще раз',
+  inst:'Щоб додати гру на екран телефона: на iPhone натисніть «Поділитися» → «На екран Додому», на Android — меню браузера → «Встановити додаток».'},
+ en:{lv:['Observations','Values','Dilemmas'],mix:'Mix',next:'Next card',skip:'Skip',lvl:'level',free:'free',
+  how:'How to play',howP:'Draw a card and answer out loud. No points, no winners, just thoughts, arguments and unexpected turns of conversation. Whoever reads the question answers first, then anyone can join in. Skip any card without explaining. The UA+EN mode shows each question in two languages, so you can play with friends from anywhere.',
+  lockQ:'Those were the free questions in this deck.',lockP:'The full online version with all 90 questions and a second deck is coming soon. Want to hear first or order the boxed game? Message us.',lockB:'Message us on Instagram',again:'Shuffle again',
+  inst:'To add the game to your home screen: on iPhone tap Share → Add to Home Screen; on Android open the browser menu → Install app.'}};
+const COL=['var(--l1)','var(--l2)','var(--l3)'];
+let lang='uk',mode='0',deck=[],pos=0;
+try{lang=localStorage.getItem('vg-lang')||(navigator.language.startsWith('uk')?'uk':'en');mode=localStorage.getItem('vg-mode')||'0'}catch(e){}
+if(!['uk','bi','en'].includes(lang))lang='uk';if(!['0','1','2','mix'].includes(mode))mode='0';
+const ui=()=>T[lang==='en'?'en':'uk'];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rings=`<svg viewBox="0 0 200 200" aria-hidden="true">${[95,80,66,52,38].map((r,i)=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${i==2?'#8f1d2c':i==3?'#6b6a35':'#c9b98e'}" stroke-width="${i==2||i==3?2:1}" opacity="${i<2?.5:1}"/>`).join('')}<circle cx="100" cy="100" r="5" fill="#2b2a1f"/></svg>`;
+const el=document.getElementById('card');
+function build(){const ls=mode==='mix'?[0,1,2]:[+mode];deck=shuffle(ls.flatMap(l=>Q[l].map((q,i)=>[l,i])));pos=0}
+function show(){
+  const u=ui();
+  if(pos>=deck.length){el.className='card lock';el.innerHTML=rings+`<div class="body"><p class="q">${esc(u.lockQ)}</p><p>${esc(u.lockP)}</p><a href="https://www.instagram.com/vgolos.game" target="_blank" rel="noopener">${esc(u.lockB)}</a></div><div class="foot"><span>vgolosgame.com</span><span></span></div>`;
+    document.getElementById('next').textContent=u.again;el.setAttribute('aria-label',u.again);return}
+  const [l,i]=deck[pos],q=Q[l][i];
+  const main=lang==='en'?q.en:q.uk;
+  el.className='card'+(lang==='bi'?' bi':'');
+  el.innerHTML=rings+`<div class="lv"><span class="dot" style="background:${COL[l]}"></span>${esc(u.lv[l])}${lang==='bi'?' · '+esc(T.en.lv[l]):''}</div><div class="body"><p class="q">${esc(main)}</p>${lang==='bi'?`<p class="q2" lang="en">${esc(q.en)}</p>`:''}</div><div class="foot"><span>${pos+1} / ${deck.length} ${esc(u.free)}</span><span>${l+1} ${esc(u.lvl)}</span></div>`;
+  document.getElementById('next').textContent=u.next;el.setAttribute('aria-label',u.next);
+}
+function next(){if(pos>=deck.length){build();show();return}el.classList.add('out');setTimeout(()=>{pos++;show();el.classList.remove('out')},200)}
+function labels(){const u=ui();document.documentElement.lang=lang==='en'?'en':'uk';
+  document.querySelectorAll('#tabs button').forEach(b=>{b.textContent=b.dataset.l==='mix'?u.mix:u.lv[+b.dataset.l];b.setAttribute('aria-pressed',b.dataset.l===mode)});
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===lang));
+  document.getElementById('skip').textContent=u.skip;document.getElementById('howT').textContent=u.how;document.getElementById('howP').textContent=u.howP;document.getElementById('inst').textContent=u.inst;
+  try{localStorage.setItem('vg-lang',lang);localStorage.setItem('vg-mode',mode)}catch(e){}}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.l;labels();build();show()});
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.g;labels();show()});
+document.getElementById('next').onclick=next;document.getElementById('skip').onclick=next;
+el.onclick=e=>{if(!e.target.closest('a'))next()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')next()});
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)document.getElementById('inst').style.display='block';
+labels();build();show();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/gra/sw.js').catch(()=>{});
+}
+</script></body></html>
